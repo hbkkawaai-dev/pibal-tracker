@@ -4,15 +4,26 @@
 .cross:before{width:2px;height:40px;left:19px;background:linear-gradient(to bottom,#ff584e 0 14px,transparent 14px 26px,#ff584e 26px)}
 .cross:after{height:2px;width:40px;top:19px;background:linear-gradient(to right,#ff584e 0 14px,transparent 14px 26px,#ff584e 26px)}.sheet{background:#fff;color:#161616;padding:14px;border-radius:4px;font:14px Arial,sans-serif}.sheet h2{text-align:center;font-size:19px;font-weight:500;border-bottom:2px solid #111;margin:0 0 12px;padding-bottom:8px}.sheetgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}.sheet table{width:100%;border-collapse:collapse;font-size:11px}.sheet th,.sheet td{border:1px solid #222;padding:4px;text-align:right}.sheet th:first-child,.sheet td:first-child{text-align:left}.sheet svg{width:100%;height:auto}.sheet small{color:#444}#chartInfo{color:#333;font-size:12px} @media(max-width:520px){.sheetgrid{grid-template-columns:1fr}.sheet table{font-size:12px}}@media print{body{background:white;color:black;padding:0}main{max-width:none}.noprint{display:none!important}.sheet{padding:0}.sheetgrid{grid-template-columns:1.25fr 1fr} .sheet h2{font-size:22px}}
 .sound-options{display:flex;flex-wrap:wrap;gap:6px}.sound-options button{margin:0;font-size:14px}.sound-panel input[type=checkbox]{width:auto}.sound-panel select{max-width:100%;padding:8px;font-size:16px}.sound-panel input[type=range]{width:150px}#soundCue{font-variant-numeric:tabular-nums}
+.sound-panel fieldset{min-width:0;border:1px solid #698199;border-radius:10px;padding:12px;margin:16px 0}.piano-note{border-bottom:1px solid #42566c;padding:12px 0}.note-fields{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.note-fields label{font-size:13px;min-width:0}.note-fields select,.note-fields input{display:block;box-sizing:border-box;width:100%;margin-top:5px}.sound-panel input[type=number]{font-size:16px}.sound-panel details{margin:14px 0}.sound-panel summary{margin-bottom:10px}.sound-export{margin:20px 0}.sound-export textarea{box-sizing:border-box;width:100%;font:13px monospace;padding:10px;border-radius:6px;resize:vertical}.sound-panel button{max-width:100%}
+@media(max-width:360px){.note-fields{grid-template-columns:1fr 1fr}.note-fields label:first-child{grid-column:1/-1}}
 </style></head><body><main><h1 class="noprint">🎈 PIBAL Tracker</h1><p class="noprint">風船を画面中央に合わせながら角度を記録します。下部に測風シートを表示します。</p><div class="panel noprint"><button id="cameraBtn">カメラを開始</button><label>ズーム <input id="zoom" type="range" min="1" max="3" step="0.1" value="1" disabled><span id="zoomLabel">1.0×</span></label><div class="camera"><video id="preview" autoplay playsinline muted></video><div class="cross"></div></div><small id="cameraStatus">背面カメラを使用。望遠レンズが選択される保証はありません。</small></div><div class="panel noprint"><button id="enable">センサーを有効化</button><div id="status">未開始</div></div><div class="panel values noprint"><div><small>方位角（北から時計回り）</small><div id="heading" class="value">—</div><small id="headingSource">取得待ち</small></div><div><small>仰角（背面カメラ光軸）</small><div id="elev" class="value">—</div><small>推定値・校正が必要</small></div><div><small>記録件数</small><div id="count" class="value">0</div></div><div><small>経過時間</small><div id="elapsed" class="value">0.0 s</div></div></div><div class="panel noprint"><label>方位角オフセット（°） <input id="offset" type="number" value="0" step="0.1"></label><button id="start" disabled>記録開始（5Hz）</button><button id="stop" disabled>停止</button><button id="export" disabled>CSV出力</button><button id="reset">記録消去</button><label>上昇速度 (m/min) <input id="ascent" type="number" value="100" min="1" step="1"></label><button id="render">測風シート更新</button><button id="print">印刷 / PDF保存</button><p id="log">記録はページ内に一時保存されます。終了後にCSVを出力してください。</p></div><div class="panel noprint sound-panel"><strong>観測の音通知</strong>
 <label><input id="soundEnabled" type="checkbox" checked> 60秒ごとの音通知を使う</label>
 <p>10秒前に「ピンポーン」、3・2・1秒前に「ピ」、0秒に「ピー」。角度の記録は約0.2秒ごとのままです。通知は上昇速度に関係なく60秒周期です。</p>
-<label>通知音 <select id="soundPreset"><option value="clear">A はっきり</option><option value="soft">B やわらか</option><option value="bright">C 明るい</option></select></label>
+<label>通知音 <select id="soundPreset"><option value="custom" selected>Bベース・ピアノ風（自分で調整）</option><option value="clear">A はっきり</option><option value="soft">B やわらか</option><option value="bright">C 明るい</option></select></label>
 <label>音量 <input id="soundVolume" type="range" min="0" max="100" step="5" value="40"> <span id="soundVolumeLabel">40%</span></label>
-<div class="sound-options"><button type="button" data-sound="clear">Aを試聴・選択</button><button type="button" data-sound="soft">Bを試聴・選択</button><button type="button" data-sound="bright">Cを試聴・選択</button><button type="button" id="soundCancel">試聴を止める</button></div>
+<fieldset id="pianoEditor"><legend>Bベース・ピアノ風の音づくり</legend>
+<p>音程・長さ・強さを4種類それぞれに設定できます。調整した音は観測通知にも使われます。音色は録音したピアノではなく、柔らかい打鍵と余韻のある合成音です。</p>
+<div id="pianoNotes"></div>
+<label for="chimeGap">ピン→ポーンの間隔（発音開始の差・秒）<input id="chimeGap" type="number" min="0.1" max="1.5" step="0.01" value="0.3" inputmode="decimal"></label>
+<button type="button" id="pianoPreview">4種類を続けて試聴</button><button type="button" id="pianoReset">Bベースの初期値に戻す</button>
+</fieldset>
+<details><summary>以前のA・B・Cも試す</summary><div class="sound-options"><button type="button" data-sound="clear">Aを試聴・選択</button><button type="button" data-sound="soft">Bを試聴・選択</button><button type="button" data-sound="bright">Cを試聴・選択</button></div>
+</details>
+<button type="button" id="soundCancel">試聴を止める</button>
 <p id="soundStatus" role="status">試聴して音量を確認してください。試聴は約5秒です。</p><p id="soundCue">記録開始から60秒ごとに通知します。</p>
+<div class="sound-export"><strong>この音で確定したいとき</strong><p>調整値はこの端末に下書き保存します。全体の初期値に確定するには、依頼文をコピーしてCodexへ貼り付けて送ってください。書き出し対象はピアノ風の4音です。</p><button type="button" id="copySoundSpec">確定依頼文をコピー</button><p id="copySoundStatus" role="status"></p><label for="soundSpec">Codexへ渡す設定テキスト</label><textarea id="soundSpec" rows="8" readonly spellcheck="false"></textarea></div>
 <small>画面を開いたまま使用してください。画面ロック・バックグラウンド中の音は保証できません。停止後の再開は、停止中を含む最初の記録開始からの経過時間を使います。別の放球では記録を消去してください。</small></div>
-<section class="sheet" id="sheet"><h2>Pi-Bal data <span id="sheetTime" style="float:right;font-size:12px">—</span></h2><div class="sheetgrid"><div><strong>WIND CHART</strong><svg id="windChart" viewBox="0 0 400 400" role="img" aria-label="風船の水平移動軌跡"></svg><div id="chartInfo">観測データを記録すると描画されます。</div></div><div><table><thead><tr><th>Altitude</th><th>degree</th><th>kt</th></tr></thead><tbody id="windRows"></tbody></table><p><small>degree: 風が吹いてくる方向（真北基準の想定）<br>kt: ノット / 100m刻み</small></p></div></div><p><small>推定条件：一定上昇速度・観測者静止。方位誤差、低仰角、欠測、上昇速度誤差に注意。これは試作版の計算結果です。</small></p></section><div class="panel noprint"><strong>確認方法</strong><p>iPhoneを縦持ちし、背面カメラを目標に向けてください。水平に向けたとき仰角が約0°、真上に向けたとき約90°になるか確認します。方位はiPhoneのコンパスアプリと比較してください。</p><p class="warning">Safariが真北基準の方位を返さない場合、方位角は「—」になります。推測値を絶対方位として保存しません。カメラの取り付け向き・端末姿勢により仰角の符号や値が異なる可能性があります。</p><small>HTTPSで公開し、Safariで開いてください。センサー許可はボタン操作で要求します。</small></div></main><script src="sound.js"></script><script>
+<section class="sheet" id="sheet"><h2>Pi-Bal data <span id="sheetTime" style="float:right;font-size:12px">—</span></h2><div class="sheetgrid"><div><strong>WIND CHART</strong><svg id="windChart" viewBox="0 0 400 400" role="img" aria-label="風船の水平移動軌跡"></svg><div id="chartInfo">観測データを記録すると描画されます。</div></div><div><table><thead><tr><th>Altitude</th><th>degree</th><th>kt</th></tr></thead><tbody id="windRows"></tbody></table><p><small>degree: 風が吹いてくる方向（真北基準の想定）<br>kt: ノット / 100m刻み</small></p></div></div><p><small>推定条件：一定上昇速度・観測者静止。方位誤差、低仰角、欠測、上昇速度誤差に注意。これは試作版の計算結果です。</small></p></section><div class="panel noprint"><strong>確認方法</strong><p>iPhoneを縦持ちし、背面カメラを目標に向けてください。水平に向けたとき仰角が約0°、真上に向けたとき約90°になるか確認します。方位はiPhoneのコンパスアプリと比較してください。</p><p class="warning">Safariが真北基準の方位を返さない場合、方位角は「—」になります。推測値を絶対方位として保存しません。カメラの取り付け向き・端末姿勢により仰角の符号や値が異なる可能性があります。</p><small>HTTPSで公開し、Safariで開いてください。センサー許可はボタン操作で要求します。</small></div></main><script src="sound.js?v=piano-v1"></script><script src="sound-editor.js?v=1"></script><script>
 const $=id=>document.getElementById(id);let current={heading:null,elevation:null,source:'none',alpha:null,beta:null,gamma:null,accuracy:null},rows=[],timer=null,started=null,enabled=false;
 const norm=x=>(x%360+360)%360;const fmt=x=>x==null?'—':x.toFixed(1)+'°';
 function update(){let off=Number($('offset').value)||0;$('heading').textContent=fmt(current.heading==null?null:norm(current.heading+off));$('elev').textContent=fmt(current.elevation);$('headingSource').textContent=current.source==='webkitCompassHeading'?'iOSコンパス':current.source==='absolute-alpha'?'絶対姿勢(alpha)':'絶対方位なし';}
@@ -30,21 +41,22 @@ $('export').onclick=()=>{if(!rows.length)return;let keys=Object.keys(rows[0]);le
 // 音声は記録と独立。非対応・許可失敗でもセンサー記録を継続する。
 let soundTimer=null;
 const observationAudio=window.PIBALAudio?.create({status:text=>$('soundStatus').textContent=text,cue:text=>$('soundCue').textContent=text});
+const soundEditor=window.PIBALAudio&&window.PIBALSoundEditor?.create({audio:observationAudio,isRecording:()=>!!timer});
 const soundButtons=[...document.querySelectorAll('[data-sound]')];
-function soundOptions(){return {enabled:$('soundEnabled').checked,preset:$('soundPreset').value,volume:Number($('soundVolume').value)/100};}
+function soundOptions(){return {enabled:$('soundEnabled').checked,preset:$('soundPreset').value,volume:Number($('soundVolume').value)/100,custom:soundEditor?.settings()};}
 function startSound(){
   observationAudio?.configure(soundOptions());
   observationAudio?.begin((performance.now()-started)/1000);
   if($('soundEnabled').checked)observationAudio?.arm();
-  soundButtons.forEach(b=>b.disabled=true);
+  soundButtons.forEach(b=>b.disabled=true);soundEditor?.lock(true);
   clearInterval(soundTimer);
   soundTimer=setInterval(()=>observationAudio?.tick((performance.now()-started)/1000),50);
 }
-function stopSound(){clearInterval(soundTimer);soundTimer=null;observationAudio?.cancel();soundButtons.forEach(b=>b.disabled=false);}
+function stopSound(){clearInterval(soundTimer);soundTimer=null;observationAudio?.cancel();soundButtons.forEach(b=>b.disabled=false);soundEditor?.lock(false);}
 soundButtons.forEach(button=>button.onclick=()=>{if(timer)return;$('soundPreset').value=button.dataset.sound;observationAudio?.configure(soundOptions());observationAudio?.preview(button.dataset.sound);});
 $('soundCancel').onclick=()=>{observationAudio?.cancel();$('soundStatus').textContent='試聴を停止しました。';};
 $('soundPreset').onchange=()=>observationAudio?.configure(soundOptions());
-$('soundVolume').oninput=()=>{$('soundVolumeLabel').textContent=$('soundVolume').value+'%';observationAudio?.configure(soundOptions());};
+$('soundVolume').oninput=()=>{$('soundVolumeLabel').textContent=$('soundVolume').value+'%';observationAudio?.configure(soundOptions());soundEditor?.refresh();};
 $('soundEnabled').onchange=()=>{observationAudio?.configure(soundOptions());if(timer&&$('soundEnabled').checked)observationAudio?.arm();};
 document.addEventListener('visibilitychange',()=>{observationAudio?.cancel();if(timer){observationAudio?.begin((performance.now()-started)/1000);if(!document.hidden)$('soundStatus').textContent='画面に復帰しました。音が鳴らない場合は停止後に試聴してください。';}});
 if(!observationAudio)$('soundStatus').textContent='音通知を読み込めませんでした。ページを再読み込みしてください。記録は利用できます。';
