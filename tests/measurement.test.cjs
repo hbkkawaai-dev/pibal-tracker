@@ -1,0 +1,25 @@
+// node --test tests/*.test.cjs
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const script=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+function setup(){
+ let now=0,interval=null;const elements={},soundTimes=[];
+ function element(){return {value:'0',textContent:'',innerHTML:'',disabled:false,appendChild(){},setAttribute(){},click(){this.onclick?.();}};}
+ const document={hidden:false,getElementById:id=>elements[id]??=(element()),addEventListener(){},createElement:element,createElementNS:element};
+ const audio={configure(){},begin(){},arm(){},cancel(){},tick:t=>soundTimes.push(t)};
+ const context=vm.createContext({document,window:{PIBALAudio:{create:()=>audio},addEventListener(){}},performance:{now:()=>now},setInterval:fn=>(interval=fn,1),clearInterval:()=>interval=null,Date,URL,Blob});vm.runInContext(script,context);
+ const run=s=>vm.runInContext(s,context);
+ return {run,document,soundTimes,rows:()=>JSON.parse(run('JSON.stringify(rows)')),time:t=>now=t*1000,tick:t=>{now=t*1000;interval?.();},start:()=>run("$('start').onclick()"),stop:()=>run("$('stop').onclick()"),reset:()=>run("$('reset').onclick()")};
+}
+test('開始時に記録せず10・20・30秒の角度だけ記録、音にも同じ時刻を渡す',()=>{
+ const s=setup();s.start();for(const t of [0,1,7,8,9,9.99])s.tick(t);assert.equal(s.rows().length,0);
+ s.run("handle({alpha:0,beta:135,gamma:0,webkitCompassHeading:90,webkitCompassAccuracy:1})");s.tick(10);s.tick(10.1);s.tick(19.99);s.tick(20);s.tick(30);
+ assert.deepEqual(s.rows().map(r=>Number(r.elapsed_s)),[10,20,30]);assert.equal(s.rows()[0].heading_deg,'90.000');assert.equal(s.rows()[0].elevation_deg,'45.000');assert.equal(s.soundTimes.at(-1),30);
+});
+test('停止・再開は最初の開始の10秒境界を維持し、消去で新しい観測になる',()=>{
+ const s=setup();s.start();s.tick(10);s.time(15);s.stop();s.time(17);s.start();s.tick(20);s.time(25);s.stop();s.time(35);s.start();s.tick(40);
+ assert.deepEqual(s.rows().map(r=>Number(r.elapsed_s)),[10,20,40]);s.reset();s.start();s.tick(49);assert.equal(s.rows().length,0);s.tick(50);assert.deepEqual(s.rows().map(r=>Number(r.elapsed_s)),[10]);
+});
+test('遅延・非表示の記録を現在の角度で埋めず、正常な次の境界で再開',()=>{
+ const s=setup();s.start();s.tick(10.8);s.tick(11);assert.equal(s.rows().length,0);s.tick(20);s.document.hidden=true;s.tick(30);s.document.hidden=false;s.tick(31);s.tick(40);
+ assert.deepEqual(s.rows().map(r=>Number(r.elapsed_s)),[20,40]);
+});
