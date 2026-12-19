@@ -29,3 +29,14 @@ test('背面カメラの仰角は縦・左90度の姿勢で同じ値を返す',(
   s.run(`handle({alpha:270,beta:180,gamma:${leftGamma},webkitCompassHeading:90,webkitCompassAccuracy:1})`);assert.ok(Math.abs(s.run('current.elevation')-expected)<1e-8);
  }
 });
+
+test('一覧・CSVは標準60秒、10秒への切替で内部データを失わない',()=>{
+ const s=setup();s.start();for(let t=10;t<=120;t+=10)s.tick(t);
+ assert.deepEqual(JSON.parse(s.run('JSON.stringify(outputRows().map(r=>Number(r.elapsed_s)))')),[60,120]);assert.equal(s.rows().length,12);
+ s.run("$('dataInterval').value='10';$('dataInterval').onchange()");assert.equal(s.run('outputRows().length'),12);assert.equal(s.rows().length,12);
+ s.run("$('dataInterval').value='60';$('dataInterval').onchange()");assert.equal(s.run('outputRows().length'),2);
+});
+test('60秒境界の欠測を70秒のデータで代用しない',()=>{
+ const s=setup();s.start();for(const t of [10,20,30,40,50,60.8,70,80,90,100,110,120])s.tick(t);
+ assert.deepEqual(JSON.parse(s.run('JSON.stringify(outputRows().map(r=>Number(r.elapsed_s)))')),[120]);
+});
