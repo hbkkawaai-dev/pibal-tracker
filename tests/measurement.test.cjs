@@ -23,3 +23,9 @@ test('遅延・非表示の記録を現在の角度で埋めず、正常な次�
  const s=setup();s.start();s.tick(10.8);s.tick(11);assert.equal(s.rows().length,0);s.tick(20);s.document.hidden=true;s.tick(30);s.document.hidden=false;s.tick(31);s.tick(40);
  assert.deepEqual(s.rows().map(r=>Number(r.elapsed_s)),[20,40]);
 });
+test('背面カメラの仰角は縦・左90度の姿勢で同じ値を返す',()=>{
+ const s=setup();for(const [expected,portraitBeta,leftGamma] of [[0,90,90],[30,120,60],[60,150,30],[90,180,0]]){
+  s.run(`handle({alpha:0,beta:${portraitBeta},gamma:0,webkitCompassHeading:90,webkitCompassAccuracy:1})`);assert.ok(Math.abs(s.run('current.elevation')-expected)<1e-8);
+  s.run(`handle({alpha:270,beta:180,gamma:${leftGamma},webkitCompassHeading:90,webkitCompassAccuracy:1})`);assert.ok(Math.abs(s.run('current.elevation')-expected)<1e-8);
+ }
+});
