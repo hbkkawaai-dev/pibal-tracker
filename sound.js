@@ -2,7 +2,9 @@
 'use strict';
 window.PIBALAudio = (() => {
   const settings = Object.freeze({
-    timbre: 'soft-sine-v1', masterVolume: 0.4, period_s: 10,
+    timbre: 'soft-sine-v1', masterVolume: 0.4, period_s: 60, chimeGap_s: 0.4,
+    pin: Object.freeze({ midi: 76, duration_s: 0.7, gain: 1 }),
+    pon: Object.freeze({ midi: 72, duration_s: 0.7, gain: 1 }),
     count: Object.freeze({ midi: 60, duration_s: 0.2, gain: 1 }),
     zero: Object.freeze({ midi: 72, duration_s: 1.5, gain: 1 })
   });
@@ -48,7 +50,8 @@ window.PIBALAudio = (() => {
     function play(kind) {
       if (!context || context.state !== 'running' || !isVisible()) return false;
       try {
-        tone(kind === 'end' ? 'zero' : 'count');
+        if(kind==='chime'){tone('pin');tone('pon',settings.chimeGap_s);}
+        else tone(kind === 'end' ? 'zero' : 'count');
         return true;
       } catch (e) { cancel(); status('音通知を再生できません: ' + e.message); return false; }
     }
@@ -65,9 +68,9 @@ window.PIBALAudio = (() => {
       lastSecond = second;
       if (!enabled || !isVisible() || elapsed - second > 0.35) return;
       const phase = second % settings.period_s;
-      const kind = phase === 9 ? 'beep' : phase === 0 && second > 0 ? 'end' : null;
+      const kind = phase === 50 ? 'chime' : phase >= 57 ? 'beep' : phase === 0 && second > 0 ? 'end' : null;
       if (!kind) return;
-      cue(phase === 0 ? '0秒・記録時刻' : '1秒前');
+      cue(phase === 50 ? '10秒前' : phase === 0 ? '0秒' : (60-phase)+'秒前');
       if (!play(kind)) status('音が停止しています。通知をOFF→ONにして再開してください。');
     }
     return { arm, configure, begin, tick, cancel };
