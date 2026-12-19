@@ -21,10 +21,10 @@
     document.body.style.setProperty('--view-height', (manual ? window.innerWidth : window.innerHeight) + 'px');
     hint.textContent = left ? '↶ 端末の上部が左に来るよう、反時計回りに90°回して使ってください。'
       : landscape ? '横向き表示中。カメラと操作欄を左右に表示しています。' : '横向きにも対応しています。回転ロック中は「横・左90°」を選んでください。';
-    resizeVideo();
+    resizeVideo(); window.PIBALHeadingUI?.refresh();
   }
   function refreshHud() {
-    for (const [target, source] of [['focusHeading','heading'],['focusElev','elev'],['focusElapsed','elapsed'],['focusCount','count'],['focusCue','soundCue']]) $(target).textContent = $(source).textContent;
+    for (const [target, source] of [['focusHeading','heading'],['focusElev','elev'],['focusElapsed','elapsed'],['focusCount','count'],['focusCue','soundCue'],['focusCompassStatus','compassStatus']]) $(target).textContent = $(source).textContent;
     $('focusCameraToggle').textContent = $('cameraBtn').textContent;
     $('focusCameraStatus').textContent = $('cameraStatus').textContent;
     const zoom = $('zoom'), focusZoom = $('focusZoom');
@@ -49,7 +49,7 @@
   $('focusZoom').oninput = () => { $('zoom').value = $('focusZoom').value; $('zoom').oninput(); refreshHud(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && focus) setFocus(false); });
   const hudObserver = new MutationObserver(() => { if (focus) refreshHud(); });
-  for (const id of ['heading','elev','elapsed','count','soundCue','cameraBtn','cameraStatus','zoomLabel']) hudObserver.observe($(id), { childList: true, subtree: true, characterData: true });
+  for (const id of ['heading','elev','elapsed','count','soundCue','cameraBtn','cameraStatus','zoomLabel','compassStatus']) hudObserver.observe($(id), { childList: true, subtree: true, characterData: true });
   hudObserver.observe($('zoom'), { attributes: true });
   if (window.ResizeObserver) new ResizeObserver(resizeVideo).observe(camera);
   select.addEventListener('change', () => { try { localStorage.setItem(storageKey, select.value); } catch (_) {} updateLayout(); });
