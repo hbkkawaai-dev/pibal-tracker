@@ -1,0 +1,13 @@
+{
+  "name": "pibal-focus-probe",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": { "start": "expo start --lan" },
+  "dependencies": {
+    "expo": "58.1.5",
+    "expo-camera": "58.0.15",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "PIBAL Focus Probe",
+    "slug": "pibal-focus-probe",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "ios": { "supportsTablet": false }
+  }
+}
