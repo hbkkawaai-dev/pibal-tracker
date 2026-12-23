@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PIBAL ピント検証</title>
+<style>body{margin:0;background:#101925;color:#e4edf6;font:16px/1.75 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:24px 20px 60px}h1{font-size:26px}h2{font-size:19px;margin-top:30px}a{color:#95dfff}.button{display:block;padding:15px 18px;border:1px solid #73cef4;background:#174e68;border-radius:10px;text-align:center;text-decoration:none;font-weight:600;margin:20px 0}li{margin:10px 0}.note{color:#b5c8dc;font-size:14px}</style></head>
+<body><main><h1>PIBAL ピント検証</h1><p>iPhoneのカメラで、1回AFの後にピントを保持できるかを試す小さなアプリです。</p>
+<p><a href="../../">いつものPIBAL Tracker</a>はそのまま利用できます。この検証は別の構成で動きます。</p>
+<ol><li><a href="https://apps.apple.com/app/expo-go/id982107779">無料のExpo GoをApp Storeから入れる</a></li><li>iPhoneのSafariで、この下のボタンを押す。</li><li>Expo Goでカメラを許可する。</li></ol>
+<a class="button" href="exp://u.expo.dev/933fd9c0-1666-11e7-afca-d980795c5824?runtime-version=exposdk%3A58.0.0&amp;channel-name=production&amp;snack=MCYXJ-qIJMOh9sGKWNXPr">Expo Goでカメラ検証を開く</a>
+<p class="note">ネット接続が必要です。Expo GoのSDK対応により本体更新が必要な場合があります。自前の署名や7日ごとの再署名は不要です。</p>
+<h2>確認すること</h2><ol><li>連続AFで遠景を映す。</li><li>「1回AF → 保持を試す」を押し、映像が鮮明になるのを待つ。</li><li>手など近い物を画面に入れ、遠景のピントが変わらないか確認する。連続AFの挙動と比較する。</li><li>レンズの候補も切り替えて確認する。実際の風船でも試す。</li><li>目視の結果を選んで「検証結果をテキストで共有」。コピーした結果を開発チャットに貼る。</li></ol>
+<p>この構成で試せるのはAFのかけ直し・その後の保持です。ピント位置をスライダーで直接動かす機能は使えません。実際の合焦・保持・望遠の画角はiPhoneで確認が必要です。</p>
+<p class="note">写真・動画の撮影や、観測データの送信はしません。結果の共有は自分で選んだときだけです。</p>
+<h2>起動できない場合</h2><p><a href="https://snack.expo.dev/MCYXJ-qIJMOh9sGKWNXPr">Expo Snackで開く</a> → 「My device」のQRを別画面からiPhoneカメラで読み取ってください。ブラウザのWebプレビューではiOSのピント保持は試せません。</p>
+<p><a href="https://github.com/hbkkawaai-dev/pibal-tracker/tree/main/experiments/expo-focus">ソース・詳しい手順</a></p><p class="note">focus-probe-v1 / Expo SDK 58 / expo-camera ~58.0.15</p>
+</main></body></html>
