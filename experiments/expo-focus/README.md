@@ -13,6 +13,23 @@ Expo Go + expo-camera の最小試作。計測・音・コンパス・CSVは含�
 
 起動できない場合は [Snack](https://snack.expo.dev/MCYXJ-qIJMOh9sGKWNXPr) の「My device」で表示されるQRを、別画面からiPhoneカメラで読み取る。SDK非対応の案内が出る場合は、Expo Goの対応SDKを確認する。WebプレビューではiOSカメラ制御の検証にならない。
 
+**作成時、SnackのiOS配信エンドポイントから「Monthly Updating Usersが無料枠の上限を超過」というHTTP 429応答が返った。** Snackの保存・編集画面・ZIP取得は成功しているが、リンクだけでの実機起動は確認できていない。課金せず試すには、以下のWindowsからの直接起動を使う。
+
+## Windowsから直接起動する（Snack配信を使わない）
+
+初回にWindowsへNode.js 24 LTS、iPhoneへ無料のExpo Goを入れる。リポジトリをダウンロード／cloneし、PowerShellでこのディレクトリへ移動する。
+
+```powershell
+cd pibal-tracker\experiments\expo-focus
+npm install
+npx expo login
+npm start
+```
+
+Expoの無料アカウントを使い、必要に応じてExpo Goにも同じアカウントでログインする。PCとiPhoneを同じWi-Fiに接続し、ターミナルのQRをiPhoneのカメラで読み取る。Windowsファイアウォールの確認が出たら、使用中の信頼できるプライベートネットワークでNode.jsの通信を許可する。接続できない場合はゲストWi-Fiの端末間通信制限も確認する。テスト終了はPCで `Ctrl+C`。
+
+この方法では、検証中はPCと開発サーバーの起動が必要。EAS Updateの配信枠・Mac・有料Apple登録・自前の署名は使わない。既存の公開Web版はこのサーバーと無関係に引き続き利用できる。
+
 WindowsでのMac/Xcode、自前の署名、Apple Developer有料登録、7日ごとの再署名は不要。初回のExpo Go導入とネット接続は必要。Expo Go本体の更新や将来のSDK対応作業まで不要になるわけではない。この試作は本番用アプリではない。
 
 ## 検証できる範囲
@@ -25,6 +42,8 @@ WindowsでのMac/Xcode、自前の署名、Apple Developer有料登録、7日ご
 要求を送ったことと、実際に合焦・保持したことを区別して表示する。expo-cameraから合焦完了やレンズ位置のフィードバックは得ていない。レンズ切替・バックグラウンド移行・復帰・再起動で連続AFへ戻す。撮影・録画・測風データの保存や自動送信はしない。共有操作のみ、利用者が選んだアプリに検証テキストを渡す。
 
 ## 構成と根拠
+
+Windowsで起動する場合は `package.json`・`app.json`・`index.js` を使用する。Snack版と同じカメラのソースを使う。
 
 - `App.js`: カメラ、権限、AF操作、レンズ一覧、目視結果と共有。
 - `focus-controller.js`: 再AFのため連続AFへ戻してから300ms後に1回AFを要求。古いタイマーを世代番号で無効化する。この300msは合焦待ち時間ではない。
@@ -47,6 +66,8 @@ SDK58のレンズは `{deviceType, localizedName}`。`selectedLens` には `devi
 - `node --test`: 既存26件 + 試作4件、計30件成功。
 - JSX変換とReactの模擬カメラで、AF切替、再AF、deviceTypeによるレンズ選択、非表示中の要求取り消し、復帰、結果共有、カメラエラーと再起動、権限拒否、Webでの起動案内を確認。
 - Snack側の依存解決を確認し、保存後のダウンロードZIPの2ソースがリポジトリのソースと同一であることを確認。
+- ローカル起動用の依存関係をインストールし、`npx expo export --platform ios` で602モジュールを含むiOS向けHermes JavaScriptバンドルの生成に成功。ネイティブアプリのビルドや実機動作確認を意味しない。
+- 入口ページの320/393/852px幅での配置と、保存済みExpo Go URLとの一致を確認。
 - **iPhone実機での起動・合焦・ピント保持・望遠の画角は未検証**。この試作を使って確認する。
 
 ソース更新時はSnackに `App.js` と `focus-controller.js` を同時に保存し、SDKとexpo-cameraの互換性を確認する。`snack.json` と入口・この文書のリンクも更新する。既存Web版のファイルは編集しない。
